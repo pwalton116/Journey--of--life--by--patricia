@@ -17,6 +17,8 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - uses: android-actions/setup-android@v3
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
@@ -25,10 +27,14 @@ jobs:
         run: |
           unzip -o Journey_of_Life_Android_Source-1.zip -d game
 
-      - name: Build Android APK
+      - name: Install Android SDK
         run: |
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Build Android APK
+        run: |
           PROJECT=$(find game -name 'settings.gradle*' -type f | head -n 1)
+          test -n "$PROJECT"
           cd "$(dirname "$PROJECT")"
           gradle assembleDebug --no-daemon
 
