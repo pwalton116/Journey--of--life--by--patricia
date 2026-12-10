@@ -1,0 +1,40 @@
+name: Build Journey of Life
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract game
+        run: |
+          unzip -o Journey_of_Life_Android_Source-1.zip -d game
+
+      - name: Build Android APK
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          PROJECT=$(find game -name 'settings.gradle*' -type f | head -n 1)
+          cd "$(dirname "$PROJECT")"
+          gradle assembleDebug --no-daemon
+
+      - name: Save Android game
+        uses: actions/upload-artifact@v4
+        with:
+          name: Journey-of-Life-by-Patricia
+          path: game/**/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
