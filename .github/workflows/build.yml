@@ -26,7 +26,7 @@ jobs:
       - name: Extract game
         run: |
           unzip -o Journey_of_Life_Android_Source-1.zip -d game
-
+          cp "journey_of_life_v2 (1).html" game/JourneyOfLife/app/src/main/assets/index.html
       - name: Install Android SDK
         run: |
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
